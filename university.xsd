@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <!-- Définition des Types Simples -->
+    <xs:simpleType name="TypeID">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Z0-9]{2,10}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Définition des Types Complexes -->
+    <xs:complexType name="TypeEnseignant">
+        <xs:sequence>
+            <xs:element name="Nom" type="xs:string"/>
+            <xs:element name="Departement" type="xs:string"/>
+        </xs:sequence>
+        <xs:attribute name="idEnseignant" type="xs:ID" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="TypeModule">
+        <xs:sequence>
+            <xs:element name="Intitule" type="xs:string"/>
+            <xs:element name="Credits" type="xs:integer"/>
+            <xs:element name="idEnseignantResponsable" type="xs:IDREF"/>
+        </xs:sequence>
+        <xs:attribute name="codeModule" type="xs:ID" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="TypeEtudiant">
+        <xs:sequence>
+            <xs:element name="Nom" type="xs:string"/>
+            <xs:element name="Prenom" type="xs:string"/>
+            <xs:element name="DateNaissance" type="xs:date"/>
+            <xs:element name="Programme" type="xs:string"/>
+        </xs:sequence>
+        <xs:attribute name="idEtudiant" type="xs:ID" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="TypeInscription">
+        <xs:sequence>
+            <xs:element name="idEtudiant" type="xs:IDREF"/>
+            <xs:element name="codeModule" type="xs:IDREF"/>
+            <xs:element name="AnneeAcademique" type="xs:string"/>
+            <xs:element name="Note" type="xs:decimal" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Structure de l'Élément Racine -->
+    <xs:element name="Universite">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="Enseignants">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="Enseignant" type="TypeEnseignant" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="Cours">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="Module" type="TypeModule" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="Etudiants">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="Etudiant" type="TypeEtudiant" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="Inscriptions">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="Inscription" type="TypeInscription" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>
