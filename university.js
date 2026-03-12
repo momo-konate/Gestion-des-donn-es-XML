@@ -35,24 +35,62 @@ function initTableFolding(tableId, visibleRowsLimit) {
     const targetTable = document.getElementById(tableId);
     if (!targetTable) return;
     
-    const tableRows = targetTable.getElementsByTagName('tr');
-    const loadMoreButton = targetTable.closest('section').querySelector('.load-more-btn');
+    // Pour la table des résultats, on ne compte que les lignes principales
+    const isResultsTable = tableId === 'resultsTable';
+    const selector = isResultsTable ? '#resultsTable > tbody > tr.student-main-row' : `#${tableId} > tbody > tr`;
+    const rowsToFold = document.querySelectorAll(selector);
     
-    if (tableRows.length - 1 <= visibleRowsLimit) {
-        if (loadMoreButton) loadMoreButton.closest('.load-more-container').style.display = 'none';
+    const loadMoreButton = targetTable.closest('section').querySelector('.load-more-btn');
+    if (!loadMoreButton) return;
+    
+    if (rowsToFold.length <= visibleRowsLimit) {
+        loadMoreButton.closest('.load-more-container').style.display = 'none';
         return;
+    } else {
+        loadMoreButton.closest('.load-more-container').style.display = 'block';
     }
 
-    const isCurrentlyExpanded = loadMoreButton && loadMoreButton.classList.contains('active');
+    const isCurrentlyExpanded = loadMoreButton.classList.contains('active');
 
-    for (let i = 1; i < tableRows.length; i++) {
-        if (i > visibleRowsLimit && !isCurrentlyExpanded) {
-            tableRows[i].classList.add('row-hidden');
-            tableRows[i].classList.remove('row-visible');
+    rowsToFold.forEach((row, index) => {
+        const isPastLimit = (index + 1) > visibleRowsLimit;
+        
+        if (isPastLimit && !isCurrentlyExpanded) {
+            row.classList.add('row-hidden');
+            row.classList.remove('row-visible');
+            // Si c'est une ligne principale, on cache aussi ses détails
+            if (isResultsTable) {
+                const nextRow = row.nextElementSibling;
+                if (nextRow && nextRow.classList.contains('details-row')) {
+                    nextRow.classList.add('row-hidden');
+                }
+            }
         } else {
-            tableRows[i].classList.remove('row-hidden');
-            if (i > visibleRowsLimit) tableRows[i].classList.add('row-visible');
+            row.classList.remove('row-hidden');
+            if (isPastLimit) row.classList.add('row-visible');
         }
+    });
+}
+
+function toggleStudentDetails(studentId) {
+    const detailsRow = document.getElementById(`details-${studentId}`);
+    const mainRow = detailsRow.previousElementSibling;
+    const btn = mainRow.querySelector('.view-details-btn');
+    
+    const isHidden = detailsRow.classList.contains('row-hidden');
+    
+    if (isHidden) {
+        detailsRow.classList.remove('row-hidden');
+        detailsRow.classList.add('row-visible');
+        btn.textContent = 'Masquer';
+        mainRow.style.background = '#fefeff';
+        mainRow.style.borderColor = 'var(--brand-primary)';
+    } else {
+        detailsRow.classList.add('row-hidden');
+        detailsRow.classList.remove('row-visible');
+        btn.textContent = 'Voir détails';
+        mainRow.style.background = '';
+        mainRow.style.borderColor = '';
     }
 }
 
@@ -97,29 +135,47 @@ function calculateAcademicStats() {
     });
 
     // 2. Calculer et afficher la moyenne pour chaque étudiant
+    // On met à jour deux endroits : la table des étudiants et la table des résultats groupés
+    const studentGradesEntries = Object.entries(studentGradesMap);
+    
+    // Mise à jour de la table des étudiants (liste principale)
     const studentRows = document.querySelectorAll('#studentsTable tbody tr');
     studentRows.forEach(row => {
         const studentId = row.getAttribute('data-student-id');
         const averageCell = row.querySelector('.student-average');
         const grades = studentGradesMap[studentId];
+        updateAverageCell(averageCell, grades);
+    });
 
-        if (grades && grades.length > 0) {
-            const sum = grades.reduce((a, b) => a + b, 0);
-            const average = (sum / grades.length).toFixed(2);
-            averageCell.textContent = average + "/20";
-            
-            // Couleur dynamique selon la moyenne
-            if (average >= 16) averageCell.style.color = 'var(--status-success)';
-            else if (average < 10) averageCell.style.color = 'var(--status-error)';
-        } else {
-            averageCell.textContent = "N/A";
-        }
+    // Mise à jour de la table des résultats (groupée)
+    const groupedAvgCells = document.querySelectorAll('.student-grouped-average');
+    groupedAvgCells.forEach(cell => {
+        const studentId = cell.getAttribute('data-student-avg-id');
+        const grades = studentGradesMap[studentId];
+        updateAverageCell(cell, grades);
     });
 
     // 3. Mettre à jour la moyenne globale du portail
     const globalAvgContainer = document.getElementById('globalAverage');
     if (globalAvgContainer && countAllGrades > 0) {
         globalAvgContainer.textContent = (totalAllGrades / countAllGrades).toFixed(2);
+    }
+}
+
+function updateAverageCell(cell, grades) {
+    if (!cell) return;
+    
+    if (grades && grades.length > 0) {
+        const sum = grades.reduce((a, b) => a + b, 0);
+        const average = (sum / grades.length).toFixed(2);
+        cell.textContent = average + "/20";
+        
+        // Couleur dynamique selon la moyenne
+        if (average >= 16) cell.style.color = 'var(--status-success)';
+        else if (average < 10) cell.style.color = 'var(--status-error)';
+        else cell.style.color = 'var(--text-main)';
+    } else {
+        cell.textContent = "N/A";
     }
 }
 

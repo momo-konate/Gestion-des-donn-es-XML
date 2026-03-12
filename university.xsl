@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
     <xsl:output method="html" encoding="UTF-8" indent="yes"/>
+    
+    <xsl:key name="inscriptions-by-student" match="Inscription" use="idEtudiant"/>
 
     <xsl:template match="/">
         <html lang="fr">
@@ -112,31 +114,64 @@
                             <thead>
                                 <tr>
                                     <th>Étudiant</th>
-                                    <th>Module</th>
-                                    <th>Note</th>
-                                    <th>Statut</th>
+                                    <th>Modules</th>
+                                    <th>Moyenne</th>
+                                    <th style="text-align: right;">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <xsl:for-each select="//Inscription">
-                                    <xsl:variable name="studentId" select="idEtudiant"/>
-                                    <xsl:variable name="moduleCode" select="codeModule"/>
-                                    <tr data-student-ref="{$studentId}">
+                                <xsl:for-each select="//Etudiant[key('inscriptions-by-student', @idEtudiant)]">
+                                    <xsl:variable name="studentId" select="@idEtudiant"/>
+                                    <xsl:variable name="studentInscriptions" select="key('inscriptions-by-student', $studentId)"/>
+                                    
+                                    <tr class="student-main-row" onclick="toggleStudentDetails('{$studentId}')" style="cursor: pointer;">
                                         <td>
                                             <span class="id-tag" style="margin-right: 8px;"><xsl:value-of select="$studentId"/></span>
-                                            <strong><xsl:value-of select="//Etudiant[@idEtudiant=$studentId]/Nom"/></strong><xsl:text> </xsl:text><xsl:value-of select="//Etudiant[@idEtudiant=$studentId]/Prenom"/>
+                                            <strong><xsl:value-of select="Nom"/></strong><xsl:text> </xsl:text><xsl:value-of select="Prenom"/>
                                         </td>
-                                        <td><xsl:value-of select="//Module[@codeModule=$moduleCode]/Intitule"/></td>
-                                        <td class="cell-grade"><strong><xsl:value-of select="Note"/></strong>/20</td>
                                         <td>
-                                            <xsl:choose>
-                                                <xsl:when test="Note >= 10">
-                                                    <span class="badge badge-success">Validé</span>
-                                                </xsl:when>
-                                                <xsl:otherwise>
-                                                    <span class="badge badge-error">Ajourné</span>
-                                                </xsl:otherwise>
-                                            </xsl:choose>
+                                            <span class="badge badge-pill">
+                                                <xsl:value-of select="count($studentInscriptions)"/> module(s)
+                                            </span>
+                                        </td>
+                                        <td class="student-grouped-average" data-student-avg-id="{$studentId}" style="font-weight: 700;">--</td>
+                                        <td style="text-align: right;">
+                                            <button class="view-details-btn">Voir détails</button>
+                                        </td>
+                                    </tr>
+                                    <tr id="details-{$studentId}" class="details-row row-hidden">
+                                        <td colspan="4" style="padding: 0; background: #fdfdfd;">
+                                            <div class="inner-details" style="padding: 20px 40px; border-left: 4px solid var(--brand-primary);">
+                                                <h4 style="margin-bottom: 15px; font-size: 14px; color: var(--text-muted);">Relevé de notes détaillé</h4>
+                                                <table class="inner-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Module</th>
+                                                            <th>Note</th>
+                                                            <th>Statut</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <xsl:for-each select="$studentInscriptions">
+                                                            <xsl:variable name="moduleCode" select="codeModule"/>
+                                                            <tr data-student-ref="{$studentId}">
+                                                                <td><xsl:value-of select="//Module[@codeModule=$moduleCode]/Intitule"/></td>
+                                                                <td class="cell-grade"><strong><xsl:value-of select="Note"/></strong>/20</td>
+                                                                <td>
+                                                                    <xsl:choose>
+                                                                        <xsl:when test="Note >= 10">
+                                                                            <span class="badge badge-success">Validé</span>
+                                                                        </xsl:when>
+                                                                        <xsl:otherwise>
+                                                                            <span class="badge badge-error">Ajourné</span>
+                                                                        </xsl:otherwise>
+                                                                    </xsl:choose>
+                                                                </td>
+                                                            </tr>
+                                                        </xsl:for-each>
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </td>
                                     </tr>
                                 </xsl:for-each>

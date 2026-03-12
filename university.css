@@ -383,3 +383,73 @@ footer {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 }
+/* Grouped Results Table Styles */
+.student-main-row td {
+    transition: all 0.3s ease;
+}
+
+.student-main-row:hover td {
+    background: #fdfdff;
+    border-color: var(--brand-primary);
+}
+
+.view-details-btn {
+    background: #f8fafc;
+    color: var(--brand-primary);
+    border: 1px solid var(--border-color-soft);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.view-details-btn:hover {
+    background: var(--brand-primary);
+    color: white;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+}
+
+.details-row {
+    border: none;
+}
+
+.inner-details {
+    background: #ffffff;
+    border-radius: 0 0 12px 12px;
+}
+
+.inner-table {
+    width: 100%;
+    border-spacing: 0;
+    border-collapse: collapse;
+}
+
+.inner-table th {
+    background: #fcfdfe;
+    padding: 10px 15px;
+    font-size: 11px;
+    border-bottom: 2px solid #f1f5f9;
+}
+
+.inner-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #f8fafc;
+    font-size: 14px;
+    background: transparent;
+    border-radius: 0 !important;
+}
+
+.inner-table tr:last-child td {
+    border-bottom: none;
+}
+
+.inner-table tr:hover td {
+    background: #fbfcfe;
+}
+
+@keyframes fadeInRow {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
